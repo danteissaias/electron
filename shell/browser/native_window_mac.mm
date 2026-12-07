@@ -1846,6 +1846,10 @@ std::optional<gfx::Rect> NativeWindowMac::GetWindowControlsOverlayRect() {
     return gfx::Rect();
 
   if (buttons_proxy_ && window_button_visibility_.value_or(true)) {
+    // AppKit moves the traffic lights back to their default position when it
+    // lays out the title bar, for example on a resize. This can be called
+    // before windowDidResize puts them back, so do that first.
+    [buttons_proxy_ redraw];
     NSRect buttons = [buttons_proxy_ getButtonsContainerBounds];
     gfx::Rect overlay;
     overlay.set_width(GetContentSize().width() - NSWidth(buttons));
